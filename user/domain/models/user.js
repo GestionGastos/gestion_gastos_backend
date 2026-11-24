@@ -34,6 +34,27 @@ const userSchema = new Schema({
     admin: {
         type: Boolean,
         required: true
+    },
+    currency: {
+        type: String,
+        enum: ['COP', 'USD', 'EUR'],
+        default: 'COP'
+    },
+    language: {
+        type: String,
+        enum: ['ES', 'EN'],
+        default: 'ES'
+    },
+    theme: {
+        type: String,
+        enum: ['Light', 'Dark'],
+        default: 'Light'
+    },
+    fitnessRestSeconds: {
+        type: Number,
+        min: 0,
+        max: 600,
+        default: 60
     }
 });
 

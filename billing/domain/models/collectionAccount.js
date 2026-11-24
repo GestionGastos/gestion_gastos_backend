@@ -1,0 +1,2 @@
+const mongoose = require('mongoose');
+const schema = new mongoose.Schema({ name: { type: String, required: true }, amount: { type: Number, required: true, min: 0 }, service: { type: String, required: true }, status: { type: String, enum: ['next', 'pending', 'collected'], default: 'pending' }, dueDate: Date, creator: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true } }, { timestamps: true }); module.exports = mongoose.model('CollectionAccount', schema);

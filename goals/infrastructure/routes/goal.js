@@ -49,4 +49,9 @@ router.put(
     goalController.updateGoal
 );
 
+router.delete('/:id', auth, param('id').isMongoId(), validateRequest, goalController.deleteGoal);
+router.get('/:id/contributions', auth, param('id').isMongoId(), validateRequest, goalController.getContributions);
+router.post('/:id/contributions', auth, [param('id').isMongoId(), body('budgetId').isMongoId(), body('amount').isFloat({ min: 0.01 })], validateRequest, goalController.createContribution);
+router.post('/:id/contributions/:contributionId/refund', auth, [param('id').isMongoId(), param('contributionId').isMongoId()], validateRequest, goalController.refundContribution);
+
 module.exports = router;

@@ -17,7 +17,10 @@ router.post(
         body('lastname').trim().notEmpty(),
         body('username').trim().notEmpty(),
         body('email').isEmail().normalizeEmail(),
-        body('password').isLength({ min: 8 })
+        body('password').isLength({ min: 8 }),
+        body('currency').optional().isIn(['COP', 'USD', 'EUR']),
+        body('language').optional().isIn(['ES', 'EN']),
+        body('theme').optional().isIn(['Light', 'Dark'])
     ],
     validateRequest,
     userController.signup
@@ -28,7 +31,8 @@ router.post(
     authLimiter,
     [
         body('email').isEmail().normalizeEmail(),
-        body('password').notEmpty()
+        body('password').notEmpty(),
+        body('rememberMe').optional().isBoolean()
     ],
     validateRequest,
     userController.login
@@ -43,7 +47,10 @@ router.put(
         body('name').trim().notEmpty(),
         body('lastname').trim().notEmpty(),
         body('username').trim().notEmpty(),
-        body('email').isEmail().normalizeEmail()
+        body('email').isEmail().normalizeEmail(),
+        body('currency').optional().isIn(['COP', 'USD', 'EUR']),
+        body('language').optional().isIn(['ES', 'EN']),
+        body('theme').optional().isIn(['Light', 'Dark'])
     ],
     validateRequest,
     userController.updateUser
@@ -61,6 +68,8 @@ router.put(
 );
 
 router.put('/setup', auth, userController.setup);
+router.get('/me/preferences', auth, userController.getPreferences);
+router.patch('/me/preferences', auth, [body('currency').optional().isIn(['COP', 'USD', 'EUR']), body('language').optional().isIn(['ES', 'EN']), body('theme').optional().isIn(['Light', 'Dark']), body('fitnessRestSeconds').optional().isInt({ min: 0, max: 600 })], validateRequest, userController.updatePreferences);
 
 router.delete('/delete', auth, userController.delete);
 

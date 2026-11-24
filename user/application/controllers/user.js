@@ -13,12 +13,16 @@ const toUserResponse = user => ({
     username: user.username,
     email: user.email,
     admin: user.admin,
-    deleted: user.deleted
+    deleted: user.deleted,
+    currency: user.currency || 'COP',
+    language: user.language || 'ES',
+    theme: user.theme || 'Light'
+    ,fitnessRestSeconds: user.fitnessRestSeconds ?? 60
 });
 
 exports.signup = async (req, res, next) => {
     try {
-        const { name, lastname, username, email, password } = req.body;
+        const { name, lastname, username, email, password, currency, language, theme } = req.body;
         const existingUser = await User.findOne({ email });
 
         if (existingUser) {
@@ -33,7 +37,10 @@ exports.signup = async (req, res, next) => {
             email,
             password: hashedPassword,
             deleted: false,
-            admin: false
+            admin: false,
+            currency: currency || 'COP',
+            language: language || 'ES',
+            theme: theme || 'Light'
         });
 
         const result = await user.save();
@@ -50,7 +57,7 @@ exports.signup = async (req, res, next) => {
 
 exports.login = async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, rememberMe } = req.body;
         const user = await User.findOne({ email }).select('+password');
 
         if (!user) {
@@ -81,7 +88,7 @@ exports.login = async (req, res, next) => {
                 userId: user._id.toString()
             },
             process.env.JWT_SECRET,
-            { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
+            { expiresIn: rememberMe ? (process.env.JWT_REMEMBER_EXPIRES_IN || '30d') : (process.env.JWT_EXPIRES_IN || '1h') }
         );
 
         const logged = new Logged({
@@ -120,6 +127,9 @@ exports.updateUser = async (req, res, next) => {
         user.lastname = req.body.lastname;
         user.username = req.body.username;
         user.email = req.body.email;
+        if (req.body.currency !== undefined) user.currency = req.body.currency;
+        if (req.body.language !== undefined) user.language = req.body.language;
+        if (req.body.theme !== undefined) user.theme = req.body.theme;
 
         const result = await user.save();
 
@@ -191,3 +201,6 @@ exports.send = async (req, res, next) => {
         res.status(500).json({ error: 'Internal Server Error', message: err });
     }
 };
+
+exports.getPreferences = async (req, res) => { try { const user = await User.findById(req.userId); if (!user) return res.status(404).json({ error: 'Not Found', message: 'User not found' }); res.json({ message: 'success', preferences: { currency: user.currency || 'COP', language: user.language || 'ES', theme: user.theme || 'Light', fitnessRestSeconds: user.fitnessRestSeconds ?? 60 } }); } catch (e) { res.status(500).json({ error: 'Internal Server Error', message: e.message }); } };
+exports.updatePreferences = async (req, res) => { try { const user = await User.findById(req.userId); if (!user) return res.status(404).json({ error: 'Not Found', message: 'User not found' }); Object.assign(user, req.body); await user.save(); res.json({ message: 'success', preferences: { currency: user.currency, language: user.language, theme: user.theme, fitnessRestSeconds: user.fitnessRestSeconds } }); } catch (e) { res.status(500).json({ error: 'Internal Server Error', message: e.message }); } };
