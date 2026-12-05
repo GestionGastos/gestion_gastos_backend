@@ -98,7 +98,7 @@ exports.synchronize = async (req, res) => {
             if (list.status === 'synced' && list.invoice) return list;
             if (list.status !== 'paid') { const e = new Error('Only paid lists can be synchronized'); e.status = 409; throw e; }
             const amount = Number(list.items.reduce((sum, item) => sum + Number(item.totalWithTax || 0), 0).toFixed(2));
-            const [invoice] = await Invoice.create([{ number: `SHOP-${list._id}`, customer: list.establishment?.name || 'Shopping', service: list.name, amount, issueDate: new Date(), status: 'pending', sourceType: 'shopping_list', sourceId: list._id, creator: req.userId }], { session });
+            const [invoice] = await Invoice.create([{ number: `SHOP-${list._id}`, customer: list.establishment?.name || 'Shopping', supplierNit: list.establishmentNit || list.establishment?.nit || '', service: list.expenseType?.name || list.name, amount, issueDate: new Date(), status: 'pending', sourceType: 'shopping_list', sourceId: list._id, creator: req.userId }], { session });
             list.status = 'synced'; list.invoice = invoice._id; list.syncedAt = new Date(); await list.save({ session }); return list;
         });
         res.json({ message: 'success', list: result });

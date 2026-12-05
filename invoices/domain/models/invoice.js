@@ -3,6 +3,7 @@ const schema = new mongoose.Schema({
     number: { type: String, required: true, trim: true },
     customer: { type: String, required: true, trim: true },
     service: { type: String, required: true, trim: true },
+    supplierNit: { type: String, trim: true, default: '' },
     amount: { type: Number, required: true, min: 0 },
     issueDate: { type: Date, required: true },
     dueDate: Date,
