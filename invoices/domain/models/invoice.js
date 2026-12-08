@@ -4,6 +4,7 @@ const schema = new mongoose.Schema({
     customer: { type: String, required: true, trim: true },
     service: { type: String, required: true, trim: true },
     supplierNit: { type: String, trim: true, default: '' },
+    balanceSource: { type: String, enum: ['available', 'cash'], default: 'available' },
     amount: { type: Number, required: true, min: 0 },
     issueDate: { type: Date, required: true },
     dueDate: Date,
