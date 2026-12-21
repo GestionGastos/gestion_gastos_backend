@@ -2,7 +2,13 @@ const Goal = require('../../domain/models/goal');
 const Contribution = require('../../domain/models/goalContribution');
 const Budget = require('../../../budget/domain/models/budgeting');
 const atomic = require('../../../shared/infrastructure/database/atomic');
-const savingsKey = budget => Object.prototype.hasOwnProperty.call(budget.basics || {}, 'saving') ? 'saving' : 'savings';
+const savingsKey = budget => {
+    const basics = budget.basics || {};
+    if (Object.prototype.hasOwnProperty.call(basics, 'save')) return 'save';
+    if (Object.prototype.hasOwnProperty.call(basics, 'saving')) return 'saving';
+    if (Object.prototype.hasOwnProperty.call(basics, 'savings')) return 'savings';
+    return 'save';
+};
 
 const _es_months = [
     'Enero',

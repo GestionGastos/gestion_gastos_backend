@@ -11,6 +11,7 @@ const schema = new mongoose.Schema({
     status: { type: String, enum: ['pending', 'paid', 'cancelled'], default: 'pending' },
     sourceType: { type: String, enum: ['manual', 'shopping_list', 'restaurant_plan'], default: 'manual' },
     sourceId: { type: mongoose.Schema.Types.ObjectId, default: null },
+    budgetSync: { type: mongoose.Schema.Types.Mixed, default: null },
     creator: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true });
 schema.index({ creator: 1, number: 1 }, { unique: true });

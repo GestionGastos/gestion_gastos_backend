@@ -36,6 +36,6 @@ const budgetSchema = new Schema({
         ref: 'User',
         required: true
     }
-});
+}, { optimisticConcurrency: true });
 
 module.exports = mongoose.model('Budgeting', budgetSchema);
